@@ -1,0 +1,25 @@
+# BASELINE VOLONTAIREMENT NON SÉCURISÉE : sert uniquement de test "avant".
+# Ne jamais utiliser en dehors du lab.
+name: insecure-stack
+
+services:
+  frontend:
+    image: nginx:latest              # tag flottant, version exposée, root
+    volumes: ["./frontend:/usr/share/nginx/html:ro"]
+    ports: ["8081:80"]               # exposé sur toutes les interfaces
+
+  backend:
+    image: node:20-alpine            # tourne en root
+    working_dir: /app
+    command: node server.js
+    privileged: true                 # accès quasi total à l'hôte
+    volumes:
+      - ./backend:/app
+      - /var/run/docker.sock:/var/run/docker.sock   # = root sur l'hôte
+    ports: ["3000:3000"]             # API publiée directement
+
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_PASSWORD: admin123    # secret en clair
+    ports: ["5432:5432"]             # base publiée sur le réseau
