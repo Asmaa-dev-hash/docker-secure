@@ -1,0 +1,11 @@
+# Secrets : ne jamais publier
+secrets/
+
+# Sources et outils temporaires de compilation
+gosu-build/
+
+# Dépendances Node.js
+node_modules/
+
+# Fichiers temporaires
+*.log
