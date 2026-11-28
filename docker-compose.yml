@@ -1,4 +1,3 @@
-name: secure-stack
 
 x-hardening: &hardening
   read_only: true                       # système de fichiers en lecture seule

@@ -16,8 +16,11 @@ RUN chmod -R a=rX /src/dist
 
 
 # --- étape 2 : image finale ---
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1-alpine3.24
 
+USER root
+RUN apk upgrade --no-cache
+USER 101
 # Configuration Nginx lisible par l'utilisateur 101
 COPY --chmod=644 nginx.conf /etc/nginx/conf.d/default.conf
 

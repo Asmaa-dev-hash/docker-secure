@@ -1,0 +1,138 @@
+##### AUDIT projet: docker-secure -- Sat Nov 28 12:00:14 UTC 2026 #####
+
+=== Conteneur : frontend (/docker-secure_frontend_1) image=secure-stack/frontend:1.0
+  [PASS] C01 Processus non-root (uid != 0)
+  [PASS] C02 Système de fichiers racine en lecture seule
+  [PASS] C03 Écriture dans / impossible (test touch)
+  [PASS] C04 Capabilities : cap_drop ALL
+  [PASS] C05 no-new-privileges activé
+  [PASS] C06 Pas en mode privileged
+  [PASS] C07 seccomp/AppArmor non désactivés
+  [PASS] C08 docker.sock non monté
+  [PASS] C09 Pas de réseau/PID hôte
+  [PASS] C10 Limite mémoire définie
+  [PASS] C11 Limite CPU définie
+  [PASS] C12 Limite de processus (pids) définie
+  [PASS] C13 HEALTHCHECK présent
+  [PASS] C14 Aucun secret en clair dans les variables d'env
+  [PASS] C15 Image non taguée :latest
+  [PASS] C16 Ports publiés uniquement sur 127.0.0.1
+  [PASS] C17 Politique de logs limitée (max-size)
+
+=== Conteneur : backend (/docker-secure_backend_1) image=secure-stack/backend:1.0
+  [PASS] C01 Processus non-root (uid != 0)
+  [PASS] C02 Système de fichiers racine en lecture seule
+  [PASS] C03 Écriture dans / impossible (test touch)
+  [PASS] C04 Capabilities : cap_drop ALL
+  [PASS] C05 no-new-privileges activé
+  [PASS] C06 Pas en mode privileged
+  [PASS] C07 seccomp/AppArmor non désactivés
+  [PASS] C08 docker.sock non monté
+  [PASS] C09 Pas de réseau/PID hôte
+  [PASS] C10 Limite mémoire définie
+  [PASS] C11 Limite CPU définie
+  [PASS] C12 Limite de processus (pids) définie
+  [PASS] C13 HEALTHCHECK présent
+  [PASS] C14 Aucun secret en clair dans les variables d'env
+  [PASS] C15 Image non taguée :latest
+  [PASS] C16 Ports publiés uniquement sur 127.0.0.1
+  [PASS] C17 Politique de logs limitée (max-size)
+
+=== Conteneur : db (/docker-secure_db_1) image=secure-stack/postgres:16-alpine
+  [PASS] C01 Processus non-root (uid != 0)
+  [PASS] C02 Système de fichiers racine en lecture seule
+  [PASS] C03 Écriture dans / impossible (test touch)
+  [PASS] C04 Capabilities : cap_drop ALL
+  [PASS] C05 no-new-privileges activé
+  [PASS] C06 Pas en mode privileged
+  [PASS] C07 seccomp/AppArmor non désactivés
+  [PASS] C08 docker.sock non monté
+  [PASS] C09 Pas de réseau/PID hôte
+  [PASS] C10 Limite mémoire définie
+  [PASS] C11 Limite CPU définie
+  [PASS] C12 Limite de processus (pids) définie
+  [PASS] C13 HEALTHCHECK présent
+  [PASS] C14 Aucun secret en clair dans les variables d'env
+  [PASS] C15 Image non taguée :latest
+  [PASS] C16 Ports publiés uniquement sur 127.0.0.1
+  [PASS] C17 Politique de logs limitée (max-size)
+
+=== Tests réseau et segmentation
+  [PASS] N01 La base n'est publiée sur aucun port hôte
+  [PASS] N02 Réseau de la base en mode internal (sans sortie)
+  [PASS] N03 Frontend et base sans réseau commun (isolation)
+  [PASS] N04 Backend non joignable directement depuis l'hôte (:3000)
+
+=== Tests applicatifs HTTP (port 8080)
+    | HTTP/1.1 200 OK
+    | Server: nginx
+    | Date: Sat, 28 Nov 2026 12:00:15 GMT
+    | Content-Type: text/html
+    | Content-Length: 140
+    | Last-Modified: Sat, 28 Nov 2026 11:50:32 GMT
+    | Connection: keep-alive
+    | ETag: "6b0ac008-8c"
+    | X-Content-Type-Options: nosniff
+    | X-Frame-Options: DENY
+    | Referrer-Policy: no-referrer
+    | Permissions-Policy: geolocation=(), camera=(), microphone=()
+    | Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+    | Accept-Ranges: bytes
+    | 
+  [PASS] H01 X-Content-Type-Options: nosniff
+  [PASS] H02 X-Frame-Options présent
+  [PASS] H03 Content-Security-Policy présent
+  [PASS] H04 Version du serveur masquée
+  [PASS] H05 Méthode TRACE/DELETE refusée
+  [PASS] H06 API joignable via le proxy (/api/health)
+  [PASS] H07 Fichiers cachés bloqués (/.env)
+
+=== Scan de vulnérabilités (Trivy, HIGH/CRITICAL)
+--- secure-stack/frontend:1.0
+
+Report Summary
+
+┌───────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                  Target                   │  Type  │ Vulnerabilities │ Secrets │
+├───────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ secure-stack/frontend:1.0 (alpine 3.24.2) │ alpine │        0        │    -    │
+└───────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+--- secure-stack/backend:1.0
+
+Report Summary
+
+┌──────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+│                      Target                      │   Type   │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ secure-stack/backend:1.0 (alpine 3.23.4)         │  alpine  │        0        │    -    │
+├──────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ opt/yarn-v1.22.22/package.json                   │ node-pkg │        0        │    -    │
+├──────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ usr/local/lib/node_modules/corepack/package.json │ node-pkg │        0        │    -    │
+└──────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+--- secure-stack/postgres:16-alpine
+
+Report Summary
+
+┌─────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+│                     Target                      │   Type   │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ secure-stack/postgres:16-alpine (alpine 3.24.4) │  alpine  │        0        │    -    │
+├─────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ usr/local/bin/gosu                              │ gobinary │        0        │    -    │
+└─────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+##### RÉSULTAT docker-secure : 62/62 tests réussis (100%), 0 échec(s) #####
+Rapport enregistré : reports/audit-docker-secure-20261128-120014.txt
